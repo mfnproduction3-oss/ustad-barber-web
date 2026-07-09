@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Ustad Barber — Növbəyə yazıl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#17181A;
+    --surface:#212226;
+    --surface-2:#2A2B30;
+    --surface-3:#34353B;
+    --gold:#C9A227;
+    --gold-dim:#8f741b;
+    --red:#A23E37;
+    --cream:#F3EFE7;
+    --text-primary:#F3EFE7;
+    --text-secondary:#9E9A93;
+    --border:#3A3B40;
+    --success:#4C8C5B;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text-primary);
+    font-family:'Work Sans',sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .display{font-family:'Bebas Neue',sans-serif;letter-spacing:0.03em;}
+
+  .barber-stripe{
+    height:6px;
+    width:100%;
+    background:repeating-linear-gradient(
+      -45deg,
+      var(--red) 0 12px,
+      var(--cream) 12px 24px,
+      var(--gold) 24px 36px
+    );
+  }
+
+  .app{
+    max-width:460px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+  }
+
+  header.top{
+    padding:22px 22px 16px;
+    border-bottom:1px solid var(--border);
+  }
+  .brand-row{display:flex;align-items:center;justify-content:space-between;}
+  .brand{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:26px;
+    letter-spacing:0.08em;
+    color:var(--cream);
+  }
+  .brand span{color:var(--gold);}
+  .brand-sub{font-size:11.5px;color:var(--text-secondary);margin-top:2px;letter-spacing:0.04em;}
+
+  /* --- Addım göstəricisi --- */
+  .steps-indicator{
+    display:flex;gap:6px;margin-top:18px;
+  }
+  .steps-indicator .seg{
+    flex:1;height:4px;border-radius:4px;background:var(--surface-3);
+    transition:background .3s;
+  }
+  .steps-indicator .seg.done{background:var(--gold);}
+
+  main{flex:1;padding:24px 20px 120px;}
+  .step{display:none;animation:fadein .35s ease;}
+  .step.active{display:block;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  h1.step-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:30px;
+    letter-spacing:0.02em;
+    margin:0 0 4px;
+    color:var(--cream);
+  }
+  p.step-sub{
+    color:var(--text-secondary);
+    font-size:14px;
+    margin:0 0 22px;
+    line-height:1.5;
+  }
+
+  /* --- Form --- */
+  label.field-label{
+    display:block;font-size:12.5px;color:var(--text-secondary);
+    margin-bottom:7px;font-weight:600;letter-spacing:0.02em;text-transform:uppercase;
+  }
+  input[type=text]{
+    width:100%;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 16px;
+    color:var(--cream);
+    font-size:16px;
+    font-family:'Work Sans',sans-serif;
+    outline:none;
+  }
+  input[type=text]:focus{border-color:var(--gold);}
+  input[type=text]::placeholder{color:#6B6862;}
+  .row-2{display:flex;gap:12px;}
+  .row-2 > div{flex:1;}
+
+  /* --- Kateqoriya bölmələri --- */
+  .category-block{margin-bottom:26px;}
+  .category-head{
+    display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  }
+  .cat-icon{
+    width:34px;height:34px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .cat-icon svg{width:18px;height:18px;}
+  .category-name{font-size:15px;font-weight:700;color:var(--cream);}
+
+  .service-card{
+    display:flex;align-items:center;gap:12px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:13px 14px;
+    margin-bottom:9px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .service-card.selected{
+    border-color:var(--gold);
+    background:linear-gradient(0deg, rgba(201,162,39,0.10), rgba(201,162,39,0.10)), var(--surface);
+  }
+  .service-check{
+    width:22px;height:22px;border-radius:7px;flex:none;
+    border:1.5px solid var(--surface-3);
+    display:flex;align-items:center;justify-content:center;
+    transition:all .15s;
+  }
+  .service-card.selected .service-check{
+    background:var(--gold);border-color:var(--gold);
+  }
+  .service-check svg{width:13px;height:13px;opacity:0;transition:opacity .15s;}
+  .service-card.selected .service-check svg{opacity:1;}
+  .service-info{flex:1;}
+  .service-name{font-size:14.5px;font-weight:600;color:var(--cream);}
+  .service-price{font-size:13px;color:var(--gold);font-weight:700;margin-top:2px;}
+
+  /* --- Sticky total footer (step 2) --- */
+  .sticky-footer{
+    position:fixed;left:0;right:0;bottom:0;
+    max-width:460px;margin:0 auto;
+    background:var(--surface);
+    border-top:1px solid var(--border);
+    padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:14px;
+  }
+  .total-block{flex:1;}
+  .total-label{font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.04em;}
+  .total-value{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold);letter-spacing:0.02em;}
+
+  button.primary-btn{
+    background:var(--gold);
+    color:#1B1600;
+    border:none;
+    padding:15px 26px;
+    border-radius:12px;
+    font-family:'Work Sans',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+    transition:transform .12s, background .15s;
+  }
+  button.primary-btn:active{transform:scale(0.97);}
+  button.primary-btn:disabled{background:var(--surface-3);color:var(--text-secondary);cursor:not-allowed;}
+
+  button.ghost-btn{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text-secondary);
+    padding:14px 20px;
+    border-radius:12px;
+    font-family:'Work Sans',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    width:100%;
+  }
+
+  /* --- Step 3: Tərz seçimi --- */
+  .style-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;
+  }
+  .style-card{
+    background:var(--surface);
+    border:1.5px solid var(--border);
+    border-radius:14px;
+    padding:10px 6px 12px;
+    text-align:center;
+    cursor:pointer;
+  }
+  .style-card.selected{border-color:var(--gold);}
+  .style-avatar{
+    width:100%;aspect-ratio:1;border-radius:10px;
+    background:var(--surface-2);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:8px;
+    overflow:hidden;
+  }
+  .style-avatar svg{width:26px;height:26px;color:var(--text-secondary);}
+  .style-card.selected .style-avatar svg{color:var(--gold);}
+  .style-label{font-size:11px;font-weight:600;color:var(--cream);line-height:1.25;}
+
+  .camera-box{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:18px;
+    text-align:center;
+  }
+  .camera-box p{font-size:13px;color:var(--text-secondary);margin:0 0 16px;line-height:1.5;}
+  video{width:100%;border-radius:14px;background:#000;transform:scaleX(-1);}
+  canvas{display:none;}
+  .captured-photo{width:100%;border-radius:14px;transform:scaleX(-1);}
+  .camera-actions{display:flex;gap:10px;margin-top:14px;}
+  .camera-actions button{flex:1;}
+
+  /* --- Step 4: Bilet (ticket) --- */
+  .ticket{
+    background:var(--surface);
+    border-radius:20px;
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .ticket-top{
+    background:linear-gradient(135deg, var(--gold-dim), var(--gold));
+    padding:24px 22px;
+    text-align:center;
+    color:#1B1600;
+  }
+  .ticket-number-label{font-size:12px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.75;font-weight:700;}
+  .ticket-number{font-family:'Bebas Neue',sans-serif;font-size:68px;line-height:1;margin-top:2px;}
+  .ticket-perforation{
+    height:0;border-top:2px dashed var(--border);
+    position:relative;
+  }
+  .ticket-perforation::before,.ticket-perforation::after{
+    content:'';position:absolute;top:-11px;width:22px;height:22px;
+    background:var(--bg);border-radius:50%;
+  }
+  .ticket-perforation::before{left:-11px;}
+  .ticket-perforation::after{right:-11px;}
+  .ticket-body{padding:22px;}
+  .ticket-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;}
+  .ticket-row:last-of-type{border-bottom:none;}
+  .ticket-row .label{color:var(--text-secondary);}
+  .ticket-row .value{color:var(--cream);font-weight:600;text-align:right;}
+  .ticket-services{margin-top:6px;}
+  .ticket-service-item{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;}
+  .ticket-service-item .name{color:var(--text-secondary);}
+  .ticket-service-item .price{color:var(--cream);font-weight:600;}
+  .ticket-photo-row{display:flex;align-items:center;gap:10px;margin:14px 0 4px;}
+  .ticket-photo-row img{width:52px;height:52px;border-radius:10px;object-fit:cover;transform:scaleX(-1);}
+  .ticket-total{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:16px 22px;background:var(--surface-2);border-top:1px solid var(--border);
+  }
+  .ticket-total .label{font-size:13px;color:var(--text-secondary);font-weight:600;}
+  .ticket-total .value{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);}
+
+  .status-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(76,140,91,0.15);color:var(--success);
+    padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:700;
+    margin-bottom:18px;
+  }
+  .status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--success);}
+
+  .hint-skip{
+    text-align:center;color:var(--text-secondary);font-size:12.5px;margin-top:14px;
+  }
+  .hint-skip a{color:var(--gold);text-decoration:none;font-weight:600;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="barber-stripe"></div>
+  <header class="top">
+    <div class="brand-row">
+      <div>
+        <div class="brand">USTAD <span>BARBER</span></div>
+        <div class="brand-sub">Növbəyə elektron qeydiyyat</div>
+      </div>
+    </div>
+    <div class="steps-indicator" id="stepsIndicator">
+      <div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- STEP 1: Ad Soyad -->
+    <section class="step active" data-step="1">
+      <h1 class="step-title">Xoş gəlmisiniz!</h1>
+      <p class="step-sub">Növbəyə qoşulmaq üçün adınızı daxil edin. Bu, yalnız 20 saniyə çəkəcək.</p>
+
+      <label class="field-label">Ad Soyad</label>
+      <input type="text" id="customerName" placeholder="Məs: Elvin Məmmədov" autocomplete="name">
+
+    </section>
+
+    <!-- STEP 2: Xidmət seçimi -->
+    <section class="step" data-step="2">
+      <h1 class="step-title">Xidmət seçin</h1>
+      <p class="step-sub">İstədiyiniz bütün xidmətləri seçə bilərsiniz — qiymət avtomatik hesablanır.</p>
+      <div id="categoriesContainer"></div>
+    </section>
+
+    <!-- STEP 3: Tərz + kamera önizləmə -->
+    <section class="step" data-step="3">
+      <h1 class="step-title">Tərzinizi seçin</h1>
+      <p class="step-sub">İstədiyiniz görünüşü seçin. İstəsəniz kameranı açıb özünüzdə necə duracağına baxa bilərsiniz — istəməsəniz sadəcə tərzi seçib davam edin.</p>
+
+      <div class="style-grid" id="styleGrid"></div>
+
+      <div class="camera-box" id="cameraBox">
+        <p id="cameraHint">İstəyirsinizsə, kameranı açıb seçdiyiniz tərzin sizdə necə görünəcəyinə baxın.</p>
+        <video id="video" autoplay playsinline style="display:none;"></video>
+        <canvas id="canvas"></canvas>
+        <img id="photoPreview" class="captured-photo" style="display:none;">
+        <div id="cameraControls">
+          <button class="primary-btn" style="width:100%;" id="openCameraBtn">📷 Kameranı aç</button>
+        </div>
+        <div class="camera-actions" id="captureActions" style="display:none;">
+          <button class="ghost-btn" id="retakeBtn">Yenidən çək</button>
+          <button class="primary-btn" id="usePhotoBtn">Bunu istifadə et</button>
+        </div>
+      </div>
+
+      <p class="hint-skip">Kamera istəmirsiniz? <a id="skipCameraLink">Kamerasız davam et</a></p>
+    </section>
+
+    <!-- STEP 4: Təsdiq / Bilet -->
+    <section class="step" data-step="4">
+      <div class="status-pill"><span class="dot"></span>Növbəyə əlavə olundunuz</div>
+      <div class="ticket">
+        <div class="ticket-top">
+          <div class="ticket-number-label">Sıra nömrəniz</div>
+          <div class="ticket-number" id="ticketQueueNumber">#0</div>
+        </div>
+        <div class="ticket-perforation"></div>
+        <div class="ticket-body">
+          <div class="ticket-row">
+            <span class="label">Müştəri</span>
+            <span class="value" id="ticketName">—</span>
+          </div>
+          <div class="ticket-row">
+            <span class="label">Seçilən tərz</span>
+            <span class="value" id="ticketStyle">—</span>
+          </div>
+          <div class="ticket-photo-row" id="ticketPhotoRow" style="display:none;">
+            <img id="ticketPhotoImg" src="">
+            <span style="font-size:12px;color:var(--text-secondary);">Kameradan çəkilmiş önizləmə şəkliniz seçiminizə əlavə olundu</span>
+          </div>
+          <div class="ticket-services" id="ticketServices"></div>
+        </div>
+        <div class="ticket-total">
+          <span class="label">Ümumi qiymət</span>
+          <span class="value" id="ticketTotal">0 AZN</span>
+        </div>
+      </div>
+
+      <button class="ghost-btn" style="margin-top:18px;" id="restartBtn">Yeni müştəri üçün başla</button>
+    </section>
+
+  </main>
+
+  <!-- Sticky navigation footer -->
+  <div class="sticky-footer" id="stickyFooter">
+    <div class="total-block" id="totalBlock" style="display:none;">
+      <div class="total-label">Cəmi</div>
+      <div class="total-value" id="footerTotal">0 AZN</div>
+    </div>
+    <button class="primary-btn" id="nextBtn" style="flex:1;">Davam et</button>
+  </div>
+
+</div>
+
+<script>
+/* ============ Xidmət kataloqu (Settings-də berber tərəfindən idarə olunur) ============ */
+const SERVICE_CATALOG = [
+  { id:'hair_classic', name:'Klassik kəsim', category:'hair', price:12 },
+  { id:'hair_modern', name:'Model / modern kəsim (Fade, Undercut)', category:'hair', price:15 },
+  { id:'hair_kids', name:'Uşaq kəsimi (12 yaşa qədər)', category:'hair', price:8 },
+  { id:'hair_zero', name:'Sıfırlama (ülgüclə keçəl dizayn)', category:'hair', price:10 },
+  { id:'hair_wash_style', name:'Yuyulma və fen', category:'hair', price:5 },
+
+  { id:'beard_trim', name:'Saqqal kəsimi və korreksiyası', category:'beard', price:8 },
+  { id:'beard_classic_shave', name:'Klassik təraş (isti dəsmalla)', category:'beard', price:10 },
+  { id:'beard_contour', name:'Saqqalın konturlanması', category:'beard', price:6 },
+  { id:'mustache_design', name:'Bığ dizaynı', category:'beard', price:4 },
+
+  { id:'black_mask', name:'Qara maska (peeling)', category:'spa', price:7 },
+  { id:'wax', name:'Vaks / mum (burun, qulaq)', category:'spa', price:5 },
+  { id:'keratin', name:'Keratin baxımı', category:'spa', price:25 },
+  { id:'hair_vitamin_mask', name:'Saç maskası / vitamin', category:'spa', price:12 },
+  { id:'eyebrow_correction', name:'Qaş korreksiyası', category:'spa', price:4 },
+
+  { id:'hair_coloring', name:'Saç rənglənməsi', category:'coloring', price:20 },
+  { id:'beard_camouflage', name:'Saqqal kamuflyajı', category:'coloring', price:10 },
+  { id:'full_coloring', name:'Saç və saqqalın tam boyanması', category:'coloring', price:25 },
+
+  { id:'combo_standard', name:'Standart paket: saç + saqqal', category:'combo', price:18 },
+  { id:'combo_vip', name:'VIP / full baxım', category:'combo', price:40 },
+];
+
+const CATEGORIES = [
+  { key:'hair', label:'Saç xidmətləri', color:'#3E7CB1', bg:'rgba(62,124,177,0.14)', icon:iconScissors() },
+  { key:'beard', label:'Saqqal və bığ', color:'#8B6CC1', bg:'rgba(139,108,193,0.14)', icon:iconFace() },
+  { key:'spa', label:'Dəri və spa baxımı', color:'#3F9E77', bg:'rgba(63,158,119,0.14)', icon:iconDrop() },
+  { key:'coloring', label:'Rəngləmə və kamuflyaj', color:'#D08A2E', bg:'rgba(208,138,46,0.14)', icon:iconPalette() },
+  { key:'combo', label:'Kombo paketlər', color:'#C15C6B', bg:'rgba(193,92,107,0.14)', icon:iconGift() },
+];
+
+const STYLE_OPTIONS = [
+  { id:'fade', label:'Fade kəsim', icon:iconScissors() },
+  { id:'classic', label:'Klassik kəsim', icon:iconScissors() },
+  { id:'undercut', label:'Undercut', icon:iconScissors() },
+  { id:'zero', label:'Sıfırlama', icon:iconScissors() },
+  { id:'classic_beard', label:'Klassik saqqal', icon:iconFace() },
+  { id:'contour_beard', label:'Konturlu saqqal', icon:iconFace() },
+];
+
+/* ============ İkonlar (sadə inline SVG, xarici asılılıq yoxdur) ============ */
+function iconScissors(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`;}
+function iconFace(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>`;}
+function iconDrop(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s7 8 7 12a7 7 0 0 1-14 0c0-4 7-12 7-12z"/></svg>`;}
+function iconPalette(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.4-.3-.4-.5-.9-.5-1.4 0-1.1.9-2 2-2h2.3a3.2 3.2 0 0 0 3.2-3.2C20.5 6.4 16.7 2 12 2z"/><circle cx="7" cy="10" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14" cy="7" r="1"/><circle cx="17" cy="10" r="1"/></svg>`;}
+function iconGift(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13"/><path d="M19 12v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>`;}
+function iconCheck(){return `<svg viewBox="0 0 24 24" fill="none" stroke="#1B1600" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;}
+
+/* ============ Vəziyyət (state) ============ */
+let state = {
+  name: '',
+  selectedServiceIds: new Set(),
+  selectedStyleId: null,
+  photoDataUrl: null,
+};
+let currentStep = 1;
+const TOTAL_STEPS = 4;
+let cameraStream = null;
+
+/* ============ Render: Xidmət kateqoriyaları ============ */
+function renderCategories(){
+  const container = document.getElementById('categoriesContainer');
+  container.innerHTML = CATEGORIES.map(cat => {
+    const services = SERVICE_CATALOG.filter(s => s.category === cat.key);
+    const cards = services.map(s => {
+      const selected = state.selectedServiceIds.has(s.id);
+      return `
+        <div class="service-card ${selected ? 'selected' : ''}" data-service-id="${s.id}">
+          <div class="service-check">${iconCheck()}</div>
+          <div class="service-info">
+            <div class="service-name">${s.name}</div>
+            <div class="service-price">${s.price} AZN</div>
+          </div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="category-block">
+        <div class="category-head">
+          <div class="cat-icon" style="background:${cat.bg};color:${cat.color};">${cat.icon}</div>
+          <div class="category-name">${cat.label}</div>
+        </div>
+        ${cards}
+      </div>`;
+  }).join('');
+
+  container.querySelectorAll('.service-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const id = card.getAttribute('data-service-id');
+      if(state.selectedServiceIds.has(id)) state.selectedServiceIds.delete(id);
+      else state.selectedServiceIds.add(id);
+      renderCategories();
+      updateFooter();
+    });
+  });
+}
+
+/* ============ Render: Tərz seçimi ============ */
+function renderStyleGrid(){
+  const grid = document.getElementById('styleGrid');
+  grid.innerHTML = STYLE_OPTIONS.map(st => {
+    const selected = state.selectedStyleId === st.id;
+    return `
+      <div class="style-card ${selected ? 'selected' : ''}" data-style-id="${st.id}">
+        <div class="style-avatar">${st.icon}</div>
+        <div class="style-label">${st.label}</div>
+      </div>`;
+  }).join('');
+  grid.querySelectorAll('.style-card').forEach(card => {
+    card.addEventListener('click', () => {
+      state.selectedStyleId = card.getAttribute('data-style-id');
+      renderStyleGrid();
+      updateFooter();
+    });
+  });
+}
+
+/* ============ Qiymət hesablaması ============ */
+function calcTotal(){
+  return SERVICE_CATALOG
+    .filter(s => state.selectedServiceIds.has(s.id))
+    .reduce((sum, s) => sum + s.price, 0);
+}
+
+/* ============ Naviqasiya ============ */
+function updateStepsIndicator(){
+  document.querySelectorAll('#stepsIndicator .seg').forEach((seg, i) => {
+    seg.classList.toggle('done', i < currentStep);
+  });
+}
+
+function updateFooter(){
+  const totalBlock = document.getElementById('totalBlock');
+  const nextBtn = document.getElementById('nextBtn');
+  const footer = document.getElementById('stickyFooter');
+
+  if(currentStep === 4){ footer.style.display = 'none'; return; }
+  footer.style.display = 'flex';
+
+  if(currentStep === 2){
+    totalBlock.style.display = 'block';
+    document.getElementById('footerTotal').textContent = calcTotal() + ' AZN';
+  } else {
+    totalBlock.style.display = 'none';
+  }
+
+  let enabled = true;
+  if(currentStep === 1) enabled = document.getElementById('customerName').value.trim().length > 1;
+  if(currentStep === 2) enabled = state.selectedServiceIds.size > 0;
+  nextBtn.disabled = !enabled;
+  nextBtn.textContent = currentStep === 3 ? 'Təsdiqlə' : 'Davam et';
+}
+
+function goToStep(n){
+  currentStep = n;
+  document.querySelectorAll('.step').forEach(s => {
+    s.classList.toggle('active', Number(s.getAttribute('data-step')) === n);
+  });
+  updateStepsIndicator();
+  updateFooter();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('customerName').addEventListener('input', updateFooter);
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if(currentStep === 1){
+    state.name = document.getElementById('customerName').value.trim();
+    goToStep(2);
+  } else if(currentStep === 2){
+    goToStep(3);
+  } else if(currentStep === 3){
+    stopCamera();
+    submitTicket();
+    goToStep(4);
+  }
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  state = { name:'', selectedServiceIds:new Set(), selectedStyleId:null, photoDataUrl:null };
+  document.getElementById('customerName').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('video').style.display = 'none';
+  resetCameraControls();
+  document.getElementById('captureActions').style.display = 'none';
+  document.getElementById('cameraHint').textContent = 'İstəyirsinizsə, kameranı açıb seçdiyiniz tərzin sizdə necə görünəcəyinə baxın.';
+  renderCategories();
+  renderStyleGrid();
+  goToStep(1);
+});
+
+/* ============ Kamera məntiqi ============ */
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+
+async function startCamera(){
+  try{
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio:false });
+    video.srcObject = cameraStream;
+    video.style.display = 'block';
+    document.getElementById('photoPreview').style.display = 'none';
+    document.getElementById('cameraHint').textContent = 'Özünüzü kadrda ortalayın və şəkil çəkin.';
+    document.getElementById('cameraControls').innerHTML = '<button class="primary-btn" style="width:100%;" id="captureBtn">Şəkil çək</button>';
+    document.getElementById('captureActions').style.display = 'none';
+    document.getElementById('captureBtn').addEventListener('click', capturePhoto);
+  }catch(err){
+    document.getElementById('cameraHint').textContent = 'Kameraya icazə verilmədi. Kamerasız davam edə bilərsiniz.';
+  }
+}
+
+document.getElementById('openCameraBtn').addEventListener('click', startCamera);
+
+function capturePhoto(){
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  state.photoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+  video.style.display = 'none';
+  const preview = document.getElementById('photoPreview');
+  preview.src = state.photoDataUrl;
+  preview.style.display = 'block';
+  document.getElementById('cameraHint').textContent = 'Şəkliniz hazırdır — bəyəndinizsə istifadə edin.';
+  document.getElementById('cameraControls').style.display = 'none';
+  document.getElementById('captureActions').style.display = 'flex';
+  stopCamera();
+}
+
+document.getElementById('retakeBtn').addEventListener('click', () => {
+  state.photoDataUrl = null;
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('captureActions').style.display = 'none';
+  startCamera();
+});
+
+document.getElementById('usePhotoBtn').addEventListener('click', () => {
+  document.getElementById('cameraHint').textContent = 'Şəkliniz seçiminizə əlavə olundu ✓';
+});
+
+function resetCameraControls(){
+  const controls = document.getElementById('cameraControls');
+  controls.innerHTML = '<button class="primary-btn" style="width:100%;" id="openCameraBtn">📷 Kameranı aç</button>';
+  controls.style.display = 'block';
+  document.getElementById('openCameraBtn').addEventListener('click', startCamera);
+}
+
+document.getElementById('skipCameraLink').addEventListener('click', () => {
+  stopCamera();
+  state.photoDataUrl = null;
+  document.getElementById('cameraHint').textContent = 'Kamerasız davam edilir — tərz seçiminiz qeydə alındı.';
+  document.getElementById('video').style.display = 'none';
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('captureActions').style.display = 'none';
+  resetCameraControls();
+});
+
+function stopCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+}
+
+/* ============ Növbə nömrəsi (günlük sayğac, localStorage) ============ */
+function nextQueueNumber(){
+  const today = new Date().toISOString().slice(0,10);
+  const savedDate = localStorage.getItem('berber_queue_date');
+  let counter = parseInt(localStorage.getItem('berber_queue_counter') || '0', 10);
+  if(savedDate !== today){
+    counter = 0;
+    localStorage.setItem('berber_queue_date', today);
+  }
+  counter += 1;
+  localStorage.setItem('berber_queue_counter', String(counter));
+  return counter;
+}
+
+/* ============ Bileti (ticket) doldurmaq ============ */
+function submitTicket(){
+  const queueNumber = nextQueueNumber();
+  const selected = SERVICE_CATALOG.filter(s => state.selectedServiceIds.has(s.id));
+  const total = calcTotal();
+  const styleObj = STYLE_OPTIONS.find(s => s.id === state.selectedStyleId);
+
+  document.getElementById('ticketQueueNumber').textContent = '#' + queueNumber;
+  document.getElementById('ticketName').textContent = state.name || '—';
+  document.getElementById('ticketStyle').textContent = styleObj ? styleObj.label : 'Seçilmədi';
+  document.getElementById('ticketTotal').textContent = total + ' AZN';
+
+  document.getElementById('ticketServices').innerHTML = selected.map(s => `
+    <div class="ticket-service-item">
+      <span class="name">${s.name}</span>
+      <span class="price">${s.price} AZN</span>
+    </div>`).join('');
+
+  const photoRow = document.getElementById('ticketPhotoRow');
+  if(state.photoDataUrl){
+    document.getElementById('ticketPhotoImg').src = state.photoDataUrl;
+    photoRow.style.display = 'flex';
+  } else {
+    photoRow.style.display = 'none';
+  }
+
+  /* Berberə Telegram bot vasitəsilə dərhal bildiriş göndərilir.
+     Sorğu fon rejimində gedir — nəticəni gözləmədən bilet dərhal göstərilir,
+     bildiriş göndərilməsə belə müştəri sıra nömrəsini alır. */
+  sendTelegramNotification({ queueNumber, name: state.name, styleLabel: styleObj ? styleObj.label : null, services: selected, total, photoDataUrl: state.photoDataUrl });
+}
+
+async function sendTelegramNotification(payload){
+  try{
+    const res = await fetch('/api/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if(!res.ok){
+      console.warn('Telegram bildirişi göndərilmədi:', await res.text());
+    }
+  }catch(err){
+    console.warn('Telegram bildirişi göndərilmədi (şəbəkə xətası):', err);
+  }
+}
+
+/* ============ İlkin render ============ */
+renderCategories();
+renderStyleGrid();
+updateFooter();
+</script>
+</body>
+</html>

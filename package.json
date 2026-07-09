@@ -1,0 +1,6 @@
+{
+  "name": "ustad-barber-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Berber salonu üçün QR koddan açılan müştəri qeydiyyat səhifəsi + Telegram bot bildirişi"
+}
